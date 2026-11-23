@@ -1,0 +1,10 @@
+# apps/recipes/admin.py — импортқа Favorite қос және төмендегіні файл соңына қос
+
+from .models import Category, Cuisine, Favorite, Recipe, Review      # (Favorite қосылды)
+
+
+@admin.register(Favorite)
+class FavoriteAdmin(admin.ModelAdmin):
+    list_display = ("user", "recipe", "created_at")
+    list_filter = ("user",)
+    search_fields = ("recipe__title", "user__username")

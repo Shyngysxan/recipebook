@@ -1,0 +1,61 @@
+{% extends "site/base.html" %}
+{% load static %}
+{% block content %}
+<section class="hero glass">
+  <h1>Дәмді рецепттер каталогы</h1>
+  <p class="hero-sub">Қазақ және әлем асханасының рецепттері: ингредиенттері мен дайындау жолы дайын тұр.</p>
+  <form class="search" id="search-form" role="search" autocomplete="off">
+    <span class="search-ico">🔍</span>
+    <input type="search" id="q" name="q" value="{{ sel.q }}" placeholder="Рецепт іздеу: плов, сорпа, десерт..." aria-label="Рецепт іздеу" autocomplete="off">
+    <button type="button" class="clear-btn" id="q-clear" aria-label="Тазалау" hidden>✕</button>
+    <ul class="suggest glass" id="suggest" hidden></ul>
+  </form>
+</section>
+
+<section class="filters" id="catalog"
+         data-url="{% url 'site:recipes_json' %}" data-suggest-url="{% url 'site:suggest_json' %}"
+         data-page="{{ page }}" data-has-next="{% if has_next %}1{% else %}0{% endif %}">
+  <div class="chips" id="chips" role="group" aria-label="Санаттар">
+    <button type="button" class="chip{% if not sel.category and not sel.fav %} active{% endif %}" data-category="">Барлығы</button>
+    {% for c in categories %}
+      <button type="button" class="chip{% if sel.category == c.id %} active{% endif %}" data-category="{{ c.id }}"><span>{{ c.icon }}</span> {{ c.name }}</button>
+    {% endfor %}
+    <button type="button" class="chip chip-fav{% if sel.fav %} active{% endif %}" id="chip-fav">♥ Таңдаулылар</button>
+  </div>
+  <div class="selects">
+    <label class="select glass"><span class="sr-only">Асхана</span>
+      <select id="cuisine">
+        <option value="">Барлық асханалар</option>
+        {% for c in cuisines %}<option value="{{ c.id }}"{% if sel.cuisine == c.id %} selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></label>
+    <label class="select glass"><span class="sr-only">Күрделілік</span>
+      <select id="difficulty">
+        <option value="">Кез келген күрделілік</option>
+        {% for key, label in difficulties %}<option value="{{ key }}"{% if sel.difficulty == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+    <label class="select glass"><span class="sr-only">Сұрыптау</span>
+      <select id="sort">
+        {% for key, label in sorts %}<option value="{{ key }}"{% if sel.sort == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select></label>
+  </div>
+</section>
+
+<section class="recent" id="recent" hidden>
+  <h2 class="section-title">🕒 Жақында қаралғандар <button type="button" class="link-btn" id="recent-clear">тазалау</button></h2>
+  <div class="recent-row" id="recent-row"></div>
+</section>
+
+<p class="count" id="count" aria-live="polite">{{ total }} рецепт табылды</p>
+
+<section class="grid" id="grid">
+  {% include "site/_cards.html" %}
+</section>
+
+<div class="sentinel" id="sentinel" {% if not has_next %}hidden{% endif %}>
+  <div class="spinner" aria-label="Жүктелуде"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'site/js/catalog.js' %}" defer></script>
+{% endblock %}

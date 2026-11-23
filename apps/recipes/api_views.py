@@ -1,11 +1,12 @@
 """
-7–9 апта: DRF generic views.
+7–12 апта: DRF generic views.
 
 Recipe   : GET/POST /api/drf/recipes/        GET/PUT/PATCH/DELETE /api/drf/recipes/<id>/
            GET тізім: ?category= ?cuisine= ?difficulty= ?min_time= ?max_time=   (сүзгі)
                       ?search=                                                  (іздеу)
                       ?ordering=created_at | -created_at | cooking_time | title | servings  (сұрыптау)
                       ?page=2                                                   (бір бетте 5 жазба)
+Рұқсаттар (12-апта): оқу – бәріне; жазу – жоғарыдағы README матрицасы бойынша (401 / 403).
 Category : GET/POST /api/drf/categories/     GET/PUT/PATCH/DELETE /api/drf/categories/<id>/
 Cuisine  : GET/POST /api/drf/cuisines/       GET/PUT/PATCH/DELETE /api/drf/cuisines/<id>/
 Review   : GET/POST /api/drf/reviews/        GET/PUT/PATCH/DELETE /api/drf/reviews/<id>/
@@ -16,10 +17,12 @@ Review   : GET/POST /api/drf/reviews/        GET/PUT/PATCH/DELETE /api/drf/revie
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import generics
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 
 from .filters import MultiCaseSearchFilter, RecipeFilter, StableOrderingFilter
 from .models import Category, Cuisine, Recipe, Review
 from .pagination import RecipePagination
+from .permissions import IsAdminOrReadOnly, IsEditorOrReadOnly, IsOwnerOrEditorOrReadOnly
 from .serializers import (CategorySerializer, CuisineSerializer, RecipeDetailSerializer,
                           RecipeSerializer, ReviewSerializer)
 
@@ -37,9 +40,16 @@ class RecipeListCreateView(generics.ListCreateAPIView):
     ordering = ["-created_at"]
     pagination_class = RecipePagination
 
+    # 11–12 апта: оқу – бәріне, рецепт жасау – тек кірген қолданушыға (иесі токеннен алынады)
+    permission_classes = [IsAuthenticatedOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(author=self.request.user)
+
 
 class RecipeDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Recipe.objects.select_related("category", "cuisine").prefetch_related("reviews")
+    permission_classes = [IsOwnerOrEditorOrReadOnly]      # иесі / Editor / Admin
 
     def get_serializer_class(self):
         # GET кезінде пікірлермен қоса, жазу кезінде қарапайым сериализатор
@@ -50,33 +60,39 @@ class RecipeDetailView(generics.RetrieveUpdateDestroyAPIView):
 class CategoryListCreateView(generics.ListCreateAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 class CategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Category.objects.all()
     serializer_class = CategorySerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 # ---------- Cuisine ----------
 class CuisineListCreateView(generics.ListCreateAPIView):
     queryset = Cuisine.objects.all()
     serializer_class = CuisineSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 class CuisineDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Cuisine.objects.all()
     serializer_class = CuisineSerializer
+    permission_classes = [IsAdminOrReadOnly]
 
 
 # ---------- Review ----------
 class ReviewListCreateView(generics.ListCreateAPIView):
     queryset = Review.objects.select_related("recipe").order_by("-created_at", "-id")
     serializer_class = ReviewSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly]      # пікір жазу – тек кірген қолданушыға
 
 
 class ReviewDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Review.objects.select_related("recipe")
     serializer_class = ReviewSerializer
+    permission_classes = [IsEditorOrReadOnly]             # өзгерту/өшіру – Editor, Admin
 
 
 # ---------- Байланыс бойынша алу (жоқ id болса – 404) ----------

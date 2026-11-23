@@ -6,6 +6,7 @@ from apps.recipes import views
 from apps.recipes.forms import LoginForm
 
 urlpatterns = [
+    path("", include("apps.recipes.site_urls")),
     path("", views.home, name="home"),
     path("recipes/<int:pk>/", views.recipe_page),
 

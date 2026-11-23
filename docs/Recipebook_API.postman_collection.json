@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Recipebook API (7-10 апта)",
-    "description": "'✅ Сәтті' → '❌ Қателер' → '🔎 9-апта' папкаларын ретімен іске қос (Run collection). Рецепттер тізімі 9-аптадан бастап беттелген: {count, next, previous, results}.",
+    "name": "Recipebook API (7-13 апта)",
+    "description": "Іске қосу тәртібі: 1) python manage.py setup_roles  2) коллекцияны толық Run етіңіз. '🔑 Токендер' папкасы 4 демо-қолданушыға токен алады; ескі папкалар admin токенімен жұмыс істейді (жазу операциялары енді қорғалған); '🔐 12-апта' папкасы тіркелуді, 401/403 және сәтті сұрауларды тексереді.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -30,11 +30,273 @@
       "value": ""
     },
     {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "token_editor",
+      "value": ""
+    },
+    {
+      "key": "token_user",
+      "value": ""
+    },
+    {
+      "key": "token_user2",
+      "value": ""
+    },
+    {
+      "key": "refresh_user",
+      "value": ""
+    },
+    {
+      "key": "user_id",
+      "value": ""
+    },
+    {
       "key": "new_username",
+      "value": ""
+    },
+    {
+      "key": "r_id",
+      "value": ""
+    },
+    {
+      "key": "cat_new_id",
+      "value": ""
+    },
+    {
+      "key": "rv_id",
+      "value": ""
+    },
+    {
+      "key": "cat13_name",
+      "value": ""
+    },
+    {
+      "key": "cat13_lower",
+      "value": ""
+    },
+    {
+      "key": "cat13_id",
+      "value": ""
+    },
+    {
+      "key": "long_comment",
       "value": ""
     }
   ],
   "item": [
+    {
+      "name": "🔑 Токендер (алдымен іске қос)",
+      "item": [
+        {
+          "name": "T1. Login admin_demo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/auth/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "auth",
+                "token",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin_demo\",\n  \"password\": \"Admin12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                  "const j=pm.response.json();",
+                  "pm.test(\"access және refresh бар\", function(){ pm.expect(j).to.have.property(\"access\"); pm.expect(j).to.have.property(\"refresh\"); });",
+                  "pm.collectionVariables.set(\"token_admin\", j.access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T2. Login editor_demo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/auth/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "auth",
+                "token",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"editor_demo\",\n  \"password\": \"Editor12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                  "const j=pm.response.json();",
+                  "pm.test(\"access және refresh бар\", function(){ pm.expect(j).to.have.property(\"access\"); pm.expect(j).to.have.property(\"refresh\"); });",
+                  "pm.collectionVariables.set(\"token_editor\", j.access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T3. Login user_demo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/auth/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "auth",
+                "token",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user_demo\",\n  \"password\": \"User12345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                  "const j=pm.response.json();",
+                  "pm.test(\"access және refresh бар\", function(){ pm.expect(j).to.have.property(\"access\"); pm.expect(j).to.have.property(\"refresh\"); });",
+                  "pm.collectionVariables.set(\"token_user\", j.access);",
+                  "pm.collectionVariables.set(\"refresh_user\", j.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T4. Login user2_demo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/auth/token/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "auth",
+                "token",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"user2_demo\",\n  \"password\": \"User212345!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                  "const j=pm.response.json();",
+                  "pm.test(\"access және refresh бар\", function(){ pm.expect(j).to.have.property(\"access\"); pm.expect(j).to.have.property(\"refresh\"); });",
+                  "pm.collectionVariables.set(\"token_user2\", j.access);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "✅ Сәтті",
       "item": [
@@ -1572,10 +1834,1563 @@
       ]
     },
     {
-      "name": "👤 10-апта: тіркелу және профиль",
+      "name": "🔐 12-апта: тіркелу, JWT, рөлдер",
       "item": [
         {
-          "name": "R1. Тіркелу → 201",
+          "name": "Тіркелу және JWT",
+          "item": [
+            {
+              "name": "R1. Тіркелу (жаңа қолданушы) → 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/register/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "register",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"student{{$timestamp}}\",\n  \"email\": \"student{{$timestamp}}@example.com\",\n  \"password\": \"Strong#Pass2026\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 201\", function(){ pm.response.to.have.status(201); });",
+                      "const j=pm.response.json();",
+                      "pm.test(\"Құпиясөз жауапта жоқ\", function(){ pm.expect(j).to.not.have.property(\"password\"); });",
+                      "pm.collectionVariables.set(\"new_username\", j.username);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R2. Жаңа қолданушымен токен алу → 200",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/token/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "token",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"{{new_username}}\",\n  \"password\": \"Strong#Pass2026\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R3. Қайталанған username → 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/register/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "register",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"user_demo\",\n  \"email\": \"other@example.com\",\n  \"password\": \"Strong#Pass2026\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R4. Қате email → 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/register/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "register",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"bademail{{$timestamp}}\",\n  \"email\": \"not-an-email\",\n  \"password\": \"Strong#Pass2026\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R5. Әлсіз құпиясөз → 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/register/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "register",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"weak{{$timestamp}}\",\n  \"email\": \"weak{{$timestamp}}@example.com\",\n  \"password\": \"123\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R6. Профиль (user_demo) → 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/me/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "me",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                      "const j=pm.response.json();",
+                      "pm.test(\"username, roles\", function(){ pm.expect(j.username).to.eql(\"user_demo\"); pm.expect(j.roles).to.include(\"User\"); });",
+                      "pm.collectionVariables.set(\"user_id\", j.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R7. Профиль токенсіз → 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/me/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "me",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R8. Профиль жарамсыз токенмен → 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/me/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "me",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "invalid.token.value",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R9. Қате құпиясөзбен токен → 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/token/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "token",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"username\": \"user_demo\",\n  \"password\": \"wrong-password\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "R10. Refresh токен → жаңа access (200)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/auth/token/refresh/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "auth",
+                    "token",
+                    "refresh",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh\": \"{{refresh_user}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
+                      "pm.test(\"access бар\", function(){ pm.expect(pm.response.json()).to.have.property(\"access\"); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Рецепттер (иесі / рөл)",
+          "item": [
+            {
+              "name": "W1. Аноним рецепттерді оқиды → 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W2. Аноним рецепт жасайды → 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Тест рецепт (owner)\",\n  \"description\": \"Postman тексеруі\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 10,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W3. user_demo рецепт жасайды → 201 (author = өзі)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Тест рецепт (owner)\",\n  \"description\": \"Postman тексеруі\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 10,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 201\", function(){ pm.response.to.have.status(201); });",
+                      "const j=pm.response.json();",
+                      "pm.collectionVariables.set(\"r_id\", j.id);",
+                      "pm.test(\"author = user_demo\", function(){ pm.expect(j.author).to.eql(Number(pm.collectionVariables.get(\"user_id\"))); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W4. user2_demo басқа адамның рецептін өзгертеді → 403",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Чужой рецепт\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W5. user2_demo басқа адамның рецептін өшіреді → 403",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user2}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W6. Аноним рецептті өзгертеді → 401",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Аноним\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W7. user_demo өз рецептін өзгертеді → 200",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Өз рецептім (өзгертілген)\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W8. editor_demo кез келген рецептті өзгертеді → 200",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Editor өзгертті\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_editor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "W9. user_demo өз рецептін өшіреді → 204",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/recipes/{{r_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "recipes",
+                    "{{r_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 204\", function(){ pm.response.to.have.status(204); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Санаттар (тек Admin)",
+          "item": [
+            {
+              "name": "C1. Аноним санат жасайды → 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Тест санат\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "C2. user санат жасайды → 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Тест санат\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "C3. editor санат жасайды → 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Тест санат\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_editor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "C4. admin санат жасайды → 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Тест санат {{$timestamp}}\",\n  \"icon\": \"🥤\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 201\", function(){ pm.response.to.have.status(201); });",
+                      "pm.collectionVariables.set(\"cat_new_id\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "C5. user санатты өшіреді → 403",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/{{cat_new_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    "{{cat_new_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "C6. admin санатты өшіреді → 204",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/categories/{{cat_new_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "categories",
+                    "{{cat_new_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_admin}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 204\", function(){ pm.response.to.have.status(204); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Пікірлер",
+          "item": [
+            {
+              "name": "V1. Аноним пікір жазады → 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipe\": {{existing_recipe_id}},\n  \"author_name\": \"Postman\",\n  \"rating\": 5,\n  \"comment\": \"Тест пікір\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "V2. user пікір жазады → 201",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"recipe\": {{existing_recipe_id}},\n  \"author_name\": \"Postman\",\n  \"rating\": 5,\n  \"comment\": \"Тест пікір\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 201\", function(){ pm.response.to.have.status(201); });",
+                      "pm.collectionVariables.set(\"rv_id\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "V3. user пікірді өзгертеді → 403",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/{{rv_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    "{{rv_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "V4. editor пікірді өзгертеді → 200",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/{{rv_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    "{{rv_id}}",
+                    ""
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 4\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_editor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "V5. user пікірді өшіреді → 403",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/{{rv_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    "{{rv_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_user}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 403\", function(){ pm.response.to.have.status(403); });"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "V6. editor пікірді өшіреді → 204",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/drf/reviews/{{rv_id}}/",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "drf",
+                    "reviews",
+                    "{{rv_id}}",
+                    ""
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{token_editor}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status 204\", function(){ pm.response.to.have.status(204); });"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "✅ 13-апта: валидация және бірыңғай қате формат",
+      "item": [
+        {
+          "name": "V1. Бос дене → 400",
           "request": {
             "method": "POST",
             "header": [
@@ -1585,21 +3400,20 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/drf/auth/register/",
+              "raw": "{{base_url}}/api/drf/recipes/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "drf",
-                "auth",
-                "register",
+                "recipes",
                 ""
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"student{{$timestamp}}\",\n  \"email\": \"student{{$timestamp}}@example.com\",\n  \"password\": \"Strong#Pass2026\"\n}",
+              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1607,7 +3421,639 @@
               }
             },
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде title бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"title\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V2. Қысқа атау → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"A\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 30,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде title бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"title\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V3. Тек саннан тұратын атау → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"12345\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 30,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде title бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"title\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V4. cooking_time = 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Валидация тесті\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 0,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде cooking_time бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"cooking_time\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V5. cooking_time = 5000 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Валидация тесті\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 5000,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде cooking_time бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"cooking_time\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V6. servings = 0 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Валидация тесті\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 30,\n  \"servings\": 0,\n  \"difficulty\": \"easy\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде servings бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"servings\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V7. difficulty = super → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Валидация тесті\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 30,\n  \"servings\": 2,\n  \"difficulty\": \"super\",\n  \"category\": {{category_id}},\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде difficulty бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"difficulty\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V8. Жоқ category id → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/recipes/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "recipes",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Валидация тесті\",\n  \"description\": \"x\",\n  \"ingredients\": \"тұз\",\n  \"instructions\": \"араластыру\",\n  \"cooking_time\": 30,\n  \"servings\": 2,\n  \"difficulty\": \"easy\",\n  \"category\": 99999,\n  \"cuisine\": {{cuisine_id}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде category бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"category\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V9. Пікір: rating = 9 → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "reviews",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe\": {{existing_recipe_id}},\n  \"author_name\": \"Postman\",\n  \"rating\": 9,\n  \"comment\": \"Тест\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде rating бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"rating\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V10. Пікір: аты 1 таңба → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "reviews",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe\": {{existing_recipe_id}},\n  \"author_name\": \"A\",\n  \"rating\": 5,\n  \"comment\": \"Тест\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде author_name бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"author_name\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V11. Пікір: тым ұзын комментарий → 400",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/reviews/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "reviews",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipe\": {{existing_recipe_id}},\n  \"author_name\": \"Postman\",\n  \"rating\": 5,\n  \"comment\": \"{{long_comment}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_user}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"long_comment\", \"x\".repeat(1001));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде comment бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"comment\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "V12. Санат жасау (admin) → 201",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/drf/categories/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "drf",
+                "categories",
+                ""
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Валид {{$timestamp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -1618,15 +4064,15 @@
                 "exec": [
                   "pm.test(\"Status 201\", function(){ pm.response.to.have.status(201); });",
                   "const j=pm.response.json();",
-                  "pm.test(\"Құпиясөз жауапта жоқ\", function(){ pm.expect(j).to.not.have.property(\"password\"); });",
-                  "pm.collectionVariables.set(\"new_username\", j.username);"
+                  "pm.collectionVariables.set(\"cat13_id\", j.id);",
+                  "pm.collectionVariables.set(\"cat13_name\", j.name);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "R2. Қайталанған username → 400",
+          "name": "V13. Санат атауы регистрден басқа ғана қайталанса → 400",
           "request": {
             "method": "POST",
             "header": [
@@ -1636,21 +4082,20 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/drf/auth/register/",
+              "raw": "{{base_url}}/api/drf/categories/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "drf",
-                "auth",
-                "register",
+                "categories",
                 ""
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"username\": \"{{new_username}}\",\n  \"email\": \"other{{$timestamp}}@example.com\",\n  \"password\": \"Strong#Pass2026\"\n}",
+              "raw": "{\n  \"name\": \"{{cat13_lower}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1658,26 +4103,43 @@
               }
             },
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"cat13_lower\", pm.collectionVariables.get(\"cat13_name\").toLowerCase());"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
-                  "pm.test(\"username қатесі\", function(){ pm.expect(pm.response.json()).to.have.property(\"username\"); });"
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде name бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"name\"); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "R3. Қате email → 400",
+          "name": "V14. Тест санатты өшіру (admin) → 204",
           "request": {
-            "method": "POST",
+            "method": "DELETE",
             "header": [
               {
                 "key": "Content-Type",
@@ -1685,29 +4147,27 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/drf/auth/register/",
+              "raw": "{{base_url}}/api/drf/categories/{{cat13_id}}/",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "drf",
-                "auth",
-                "register",
+                "categories",
+                "{{cat13_id}}",
                 ""
               ]
             },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"bademail{{$timestamp}}\",\n  \"email\": \"not-an-email\",\n  \"password\": \"Strong#Pass2026\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_admin}}",
+                  "type": "string"
+                }
+              ]
             }
           },
           "event": [
@@ -1716,62 +4176,14 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
+                  "pm.test(\"Status 204\", function(){ pm.response.to.have.status(204); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "R4. Әлсіз құпиясөз → 400",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/drf/auth/register/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "drf",
-                "auth",
-                "register",
-                ""
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"weak{{$timestamp}}\",\n  \"email\": \"weak{{$timestamp}}@example.com\",\n  \"password\": \"123\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "auth": {
-              "type": "noauth"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "R5. Бос дене → 400",
+          "name": "V15. Тіркелу: бос дене → 400",
           "request": {
             "method": "POST",
             "header": [
@@ -1812,14 +4224,16 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });"
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде username бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"username\"); });"
                 ]
               }
             }
           ]
         },
         {
-          "name": "R6. Профиль (Basic Auth) → 200",
+          "name": "V16. Сүзгі: difficulty=super → 400",
           "request": {
             "method": "GET",
             "header": [
@@ -1829,68 +4243,21 @@
               }
             ],
             "url": {
-              "raw": "{{base_url}}/api/drf/auth/me/",
+              "raw": "{{base_url}}/api/drf/recipes/?difficulty=super",
               "host": [
                 "{{base_url}}"
               ],
               "path": [
                 "api",
                 "drf",
-                "auth",
-                "me",
+                "recipes",
                 ""
-              ]
-            },
-            "auth": {
-              "type": "basic",
-              "basic": [
+              ],
+              "query": [
                 {
-                  "key": "username",
-                  "value": "{{new_username}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "Strong#Pass2026",
-                  "type": "string"
+                  "key": "difficulty",
+                  "value": "super"
                 }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 200\", function(){ pm.response.to.have.status(200); });",
-                  "pm.test(\"username сәйкес\", function(){ pm.expect(pm.response.json().username).to.eql(pm.collectionVariables.get(\"new_username\")); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "R7. Профиль аутентификациясыз → 401",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/drf/auth/me/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "drf",
-                "auth",
-                "me",
-                ""
               ]
             },
             "auth": {
@@ -1903,58 +4270,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "R8. Профиль қате құпиясөзбен → 401",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/drf/auth/me/",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "drf",
-                "auth",
-                "me",
-                ""
-              ]
-            },
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{new_username}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "wrong-password",
-                  "type": "string"
-                }
-              ]
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status 401\", function(){ pm.response.to.have.status(401); });"
+                  "pm.test(\"Status 400\", function(){ pm.response.to.have.status(400); });",
+                  "pm.test(\"Бірыңғай формат: error / message / errors\", function(){ const j=pm.response.json(); pm.expect(j.error).to.eql(\"validation_error\"); pm.expect(j).to.have.property(\"message\"); pm.expect(j.errors).to.be.an(\"object\"); });",
+                  "pm.test(\"errors ішінде difficulty бар\", function(){ pm.expect(pm.response.json().errors).to.have.property(\"difficulty\"); });"
                 ]
               }
             }
@@ -1962,5 +4280,15 @@
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token_admin}}",
+        "type": "string"
+      }
+    ]
+  }
 }

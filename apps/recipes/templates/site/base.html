@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="kk" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="theme-color" content="#ff7a3d">
+  <title>{% block title %}Recipebook — дәмді рецепттер каталогы{% endblock %}</title>
+  <script>
+    /* тақырыпты (жарық/қараңғы) бет көрінбей тұрып қолдану – жыпылықтамау үшін */
+    (function () { try { var t = localStorage.getItem('rb-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {} })();
+  </script>
+  <link rel="stylesheet" href="{% static 'site/css/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body data-auth="{% if user.is_authenticated %}1{% else %}0{% endif %}"
+      data-login-url="{% url 'site:login' %}"
+      data-fav-url="{% url 'site:favorite' 0 %}">
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <header class="nav glass" id="nav">
+    <div class="nav-inner">
+      <a class="brand" href="{% url 'site:home' %}"><span class="brand-ico">🔍</span><span>Recipebook</span></a>
+      <nav class="nav-links" aria-label="Негізгі навигация">
+        <a href="{% url 'site:home' %}" class="nav-link">Барлық рецепттер</a>
+        <a href="{% url 'site:favorites' %}" class="nav-link">♥ Таңдаулылар</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Тақырыпты ауыстыру" title="Жарық / қараңғы">🌓</button>
+        {% if user.is_authenticated %}
+          <span class="user-pill"><span class="avatar">{{ user.get_username|slice:":1"|upper }}</span><span class="user-name">{{ user.get_username }}</span></span>
+          <form method="post" action="{% url 'site:logout' %}" class="inline-form">{% csrf_token %}<button type="submit" class="btn btn-ghost btn-sm">Шығу</button></form>
+        {% else %}
+          <a href="{% url 'site:login' %}" class="btn btn-ghost btn-sm">Кіру</a>
+          <a href="{% url 'site:register' %}" class="btn btn-primary btn-sm">Тіркелу</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="toasts" id="toasts" aria-live="polite">
+    {% for message in messages %}<div class="toast toast-{{ message.tags }}" role="status">{{ message }}</div>{% endfor %}
+  </div>
+
+  <main class="page">{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <p>© Recipebook · Django + DRF · Дәмді рецепттер каталогы</p>
+  </footer>
+
+  <script src="{% static 'site/js/app.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

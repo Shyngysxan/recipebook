@@ -1,0 +1,37 @@
+{% for r in recipes %}
+<article class="card glass tint-{{ r.tint }}" style="--i: {{ forloop.counter0 }}" data-id="{{ r.id }}">
+  <a class="card-cover" href="{% url 'site:recipe' r.id %}" tabindex="-1" aria-hidden="true">
+    <span class="card-emoji">{{ r.icon }}</span>
+    {% if r.category %}<span class="badge">{{ r.category.name }}</span>{% endif %}
+  </a>
+  <button type="button" class="fav-btn{% if r.is_fav %} on{% endif %}" data-id="{{ r.id }}" aria-label="Таңдаулыларға қосу" aria-pressed="{% if r.is_fav %}true{% else %}false{% endif %}">♥</button>
+  <div class="card-body">
+    <a class="card-title" href="{% url 'site:recipe' r.id %}">{{ r.title }}</a>
+    <p class="card-desc">{{ r.description|default:"Дайындау жолы мен ингредиенттері рецепт бетінде."|truncatechars:90 }}</p>
+    <div class="meta">
+      <span class="meta-item">⏱ {{ r.cooking_time }} мин</span>
+      <span class="diff d-{{ r.difficulty }}">{{ r.get_difficulty_display }}</span>
+      {% if r.avg_rating %}<span class="rating">★ {{ r.avg_rating|stringformat:".1f" }} <small>({{ r.reviews_total }})</small></span>
+      {% else %}<span class="rating muted">Бағасыз</span>{% endif %}
+    </div>
+  </div>
+</article>
+{% empty %}
+{% if first_page %}
+<div class="empty glass">
+  {% if need_login %}
+    <div class="empty-ico">🔒</div>
+    <h3>Таңдаулыларды көру үшін жүйеге кіріңіз</h3>
+    <a class="btn btn-primary" href="{% url 'site:login' %}?next={% url 'site:home' %}%3Ffav%3D1">Кіру</a>
+  {% elif sel.fav %}
+    <div class="empty-ico">♥</div>
+    <h3>Таңдаулы рецепттер әзірге жоқ</h3>
+    <p>Карточкадағы жүрек белгісін басып, рецептті сақтаңыз.</p>
+  {% else %}
+    <div class="empty-ico">🍽️</div>
+    <h3>Ештеңе табылмады</h3>
+    <p>Басқа сөз жазып көріңіз немесе сүзгілерді тазалаңыз.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endfor %}

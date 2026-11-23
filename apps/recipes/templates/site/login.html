@@ -1,0 +1,20 @@
+{% extends "site/base.html" %}
+{% block title %}Кіру — Recipebook{% endblock %}
+{% block content %}
+<section class="auth glass">
+  <div class="auth-ico">🔑</div>
+  <h1>Қош келдіңіз</h1>
+  <p class="muted">Жүйеге кіріп, таңдаулы рецепттер мен пікірлерді қолданыңыз.</p>
+  <form method="post" class="auth-form" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors.0 }}</div>{% endif %}
+    {% for field in form %}
+      <label class="field"><span>{{ field.label }}</span>{{ field }}
+        {% for e in field.errors %}<small class="err">{{ e }}</small>{% endfor %}</label>
+    {% endfor %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary btn-block">Кіру</button>
+  </form>
+  <p class="auth-alt">Аккаунтыңыз жоқ па? <a href="{% url 'site:register' %}">Тіркелу</a></p>
+</section>
+{% endblock %}

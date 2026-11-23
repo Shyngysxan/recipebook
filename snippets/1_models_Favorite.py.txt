@@ -1,0 +1,27 @@
+# apps/recipes/models.py  — ФАЙЛДЫҢ ЕҢ СОҢЫНА қос (басқа ештеңе өзгермейді)
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="Қолданушы",
+        on_delete=models.CASCADE,
+        related_name="favorites",
+    )
+    recipe = models.ForeignKey(
+        Recipe,
+        verbose_name="Рецепт",
+        on_delete=models.CASCADE,
+        related_name="favorited_by",
+    )
+    created_at = models.DateTimeField("Қосылған уақыты", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Таңдаулы"
+        verbose_name_plural = "Таңдаулылар"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "recipe"], name="unique_favorite"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} ♥ {self.recipe}"

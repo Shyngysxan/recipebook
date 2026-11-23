@@ -1,0 +1,119 @@
+{% extends "site/base.html" %}
+{% load static %}
+{% block title %}{{ recipe.title }} — Recipebook{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="{% url 'site:home' %}">← Барлық рецепттер</a></div>
+
+<article data-recipe data-id="{{ recipe.id }}" data-title="{{ recipe.title }}" data-url="{% url 'site:recipe' recipe.id %}"
+         data-icon="{{ recipe.icon }}" data-tint="{{ recipe.tint }}">
+
+  <section class="rhero glass">
+    <div class="rhero-cover tint-{{ recipe.tint }}"><span class="rhero-emoji">{{ recipe.icon }}</span></div>
+    <div class="rhero-body">
+      <div class="tags">
+        {% if recipe.category %}<a class="tag" href="{% url 'site:home' %}?category={{ recipe.category_id }}">{{ recipe.category.icon }} {{ recipe.category.name }}</a>{% endif %}
+        {% if recipe.cuisine %}<a class="tag" href="{% url 'site:home' %}?cuisine={{ recipe.cuisine_id }}">🌍 {{ recipe.cuisine.name }}</a>{% endif %}
+      </div>
+      <h1>{{ recipe.title }}</h1>
+      {% if recipe.description %}<p class="lead">{{ recipe.description }}</p>{% endif %}
+      <div class="pills">
+        <span class="pill">⏱ {{ recipe.cooking_time }} мин</span>
+        <span class="pill">🍽 {{ recipe.servings }} порция</span>
+        <span class="pill diff d-{{ recipe.difficulty }}">{{ recipe.get_difficulty_display }}</span>
+        {% if recipe.avg_rating %}
+          <span class="pill"><span class="stars" style="--rating: {{ recipe.avg_rating|stringformat:'.2f' }}" aria-hidden="true">★★★★★</span>
+          {{ recipe.avg_rating|stringformat:".1f" }} ({{ recipe.reviews_total }})</span>
+        {% else %}<span class="pill muted">Бағасыз</span>{% endif %}
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary fav-btn-lg fav-btn{% if recipe.is_fav %} on{% endif %}" data-id="{{ recipe.id }}" aria-pressed="{% if recipe.is_fav %}true{% else %}false{% endif %}">
+          <span class="heart">♥</span> <span class="fav-label">{% if recipe.is_fav %}Таңдаулыда{% else %}Таңдаулыға қосу{% endif %}</span></button>
+        <button type="button" class="btn btn-glass" data-share>🔗 Бөлісу</button>
+        <button type="button" class="btn btn-glass" data-print>🖨 Басып шығару</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section class="panel glass" id="ingredients-panel">
+      <div class="panel-head">
+        <h2>Ингредиенттер</h2>
+        <div class="stepper" id="servings" data-base="{{ recipe.servings }}" role="group" aria-label="Порция саны">
+          <button type="button" class="step-btn" data-dir="-1" aria-label="Азайту">−</button>
+          <span class="step-val"><b id="servings-val">{{ recipe.servings }}</b> порция</span>
+          <button type="button" class="step-btn" data-dir="1" aria-label="Көбейту">+</button>
+        </div>
+      </div>
+      <p class="hint" id="scale-hint" hidden>Мөлшер <b id="scale-factor"></b> есептелді · <button type="button" class="link-btn" id="scale-reset">бастапқы мөлшер</button></p>
+      <ul class="ingredients" id="ingredients">
+        {% for line in ingredients %}
+          <li data-raw="{{ line }}"><label class="check"><input type="checkbox"><span class="box"></span><span class="txt">{{ line }}</span></label></li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel glass" id="steps-panel">
+      <div class="panel-head">
+        <h2>Дайындау жолы</h2>
+        <form class="manual-timer" id="manual-timer">
+          <span aria-hidden="true">⏲</span>
+          <input type="number" id="manual-min" min="1" max="600" value="10" aria-label="Минут">
+          <span>мин</span>
+          <button type="submit" class="btn btn-glass btn-sm">Таймер</button>
+        </form>
+      </div>
+      <ol class="steps" id="steps">
+        {% for step in steps %}<li data-raw="{{ step }}"><span class="step-text">{{ step }}</span></li>{% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <section class="panel glass reviews" id="reviews">
+    <div class="panel-head">
+      <h2>Пікірлер <small>({{ reviews|length }})</small></h2>
+      {% if recipe.avg_rating %}<div class="avg"><span class="stars big" style="--rating: {{ recipe.avg_rating|stringformat:'.2f' }}" aria-hidden="true">★★★★★</span> <b>{{ recipe.avg_rating|stringformat:".1f" }}</b> / 5</div>{% endif %}
+    </div>
+
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'site:review' recipe.id %}" class="review-form">
+        {% csrf_token %}
+        <p class="label">{% if my_review %}Пікіріңізді жаңарту{% else %}Бағаңыз{% endif %}</p>
+        <div class="star-input" role="radiogroup" aria-label="Баға">
+          {% for v in star_values %}
+            <input type="radio" id="star{{ v }}" name="rating" value="{{ v }}" {% if my_review and my_review.rating == v %}checked{% endif %} required>
+            <label for="star{{ v }}" title="{{ v }} жұлдыз">★</label>
+          {% endfor %}
+        </div>
+        <textarea name="comment" rows="3" maxlength="1000" placeholder="Пікіріңізді жазыңыз (міндетті емес)">{% if my_review %}{{ my_review.comment }}{% endif %}</textarea>
+        <button type="submit" class="btn btn-primary">{% if my_review %}Жаңарту{% else %}Жіберу{% endif %}</button>
+      </form>
+    {% else %}
+      <p class="login-hint">Пікір қалдыру үшін <a href="{% url 'site:login' %}?next={% url 'site:recipe' recipe.id %}">жүйеге кіріңіз</a>.</p>
+    {% endif %}
+
+    <ul class="review-list">
+      {% for rv in reviews %}
+        <li class="review">
+          <div class="review-head"><span class="avatar sm">{{ rv.author_name|slice:":1"|upper }}</span><b>{{ rv.author_name }}</b>
+            <span class="stars" style="--rating: {{ rv.rating }}" aria-label="{{ rv.rating }} / 5">★★★★★</span>
+            <time class="muted">{{ rv.created_at|date:"d.m.Y" }}</time></div>
+          {% if rv.comment %}<p>{{ rv.comment }}</p>{% endif %}
+        </li>
+      {% empty %}<li class="muted">Әзірге пікір жоқ. Алғашқы болыңыз!</li>{% endfor %}
+    </ul>
+  </section>
+
+  {% if similar %}
+  <section class="similar">
+    <h2 class="section-title">Ұқсас рецепттер</h2>
+    <div class="grid">{% include "site/_cards.html" with recipes=similar first_page=False %}</div>
+  </section>
+  {% endif %}
+</article>
+
+<div class="timer-dock" id="timer-dock" aria-live="polite"></div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'site/js/recipe.js' %}" defer></script>
+{% endblock %}
