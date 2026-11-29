@@ -1,7 +1,7 @@
 {% for r in recipes %}
 <article class="card glass tint-{{ r.tint }}" style="--i: {{ forloop.counter0 }}" data-id="{{ r.id }}">
   <a class="card-cover" href="{% url 'site:recipe' r.id %}" tabindex="-1" aria-hidden="true">
-    <span class="card-emoji">{{ r.icon }}</span>
+    {% if r.image %}<img class="card-photo" src="{{ r.image.url }}" alt="{{ r.title }}" loading="lazy" decoding="async">{% else %}<span class="card-emoji">{{ r.icon }}</span>{% endif %}
     {% if r.category %}<span class="badge">{{ r.category.name }}</span>{% endif %}
   </a>
   <button type="button" class="fav-btn{% if r.is_fav %} on{% endif %}" data-id="{{ r.id }}" aria-label="Таңдаулыларға қосу" aria-pressed="{% if r.is_fav %}true{% else %}false{% endif %}">♥</button>

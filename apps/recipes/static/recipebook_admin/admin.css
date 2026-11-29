@@ -1,0 +1,181 @@
+/* Recipebook: Django админ-панелі сайттың «glass» дизайнына ұқсатылған.
+   Django 4.2+ админ-панелінің CSS-айнымалыларын қайта анықтайды, жарық/қараңғы тақырыпты қолдайды. */
+
+:root, html[data-theme="light"] {
+  --primary: #ff6a2b;
+  --secondary: #c2410c;
+  --accent: #ff9a5a;
+  --primary-fg: #fff;
+
+  --body-fg: #1c1c1e;
+  --body-bg: #fff6ee;
+  --body-quiet-color: #6e6e73;
+  --body-medium-color: #4a4a4f;
+  --body-loud-color: #000;
+
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: linear-gradient(135deg, #ff9a5a, #ff6a2b);
+  --header-link-color: #fff;
+
+  --breadcrumbs-fg: #ffe9dc;
+  --breadcrumbs-link-fg: #fff;
+  --breadcrumbs-bg: #e85a1c;
+
+  --link-fg: #c2410c;
+  --link-hover-color: #ff6a2b;
+  --link-selected-fg: #c2410c;
+
+  --hairline-color: rgba(60, 40, 20, .12);
+  --border-color: rgba(60, 40, 20, .18);
+  --error-fg: #d1242f;
+
+  --message-success-bg: #d9f5e0;
+  --message-warning-bg: #fff2c2;
+  --message-error-bg: #ffdadc;
+
+  --darkened-bg: #fff0e4;
+  --selected-bg: #ffe3d1;
+  --selected-row: #fff0e4;
+
+  --button-fg: #fff;
+  --button-bg: #ff6a2b;
+  --button-hover-bg: #e85a1c;
+  --default-button-bg: #c2410c;
+  --default-button-hover-bg: #9a3412;
+  --close-button-bg: #8e8e93;
+  --close-button-hover-bg: #6e6e73;
+  --delete-button-bg: #d1242f;
+  --delete-button-hover-bg: #a8161f;
+
+  --object-tools-fg: #fff;
+  --object-tools-bg: #ff8a4d;
+  --object-tools-hover-bg: #ff6a2b;
+
+  --rb-glass: rgba(255, 255, 255, .82);
+  --rb-stroke: rgba(255, 255, 255, .8);
+  --rb-shadow: 0 12px 34px rgba(150, 70, 20, .14);
+  --rb-bg: linear-gradient(160deg, #fff1e6, #ffe0cc);
+}
+
+html[data-theme="dark"] {
+  --body-fg: #f5f5f7;
+  --body-bg: #1b1410;
+  --body-quiet-color: #a1a1a8;
+  --body-medium-color: #d0d0d4;
+  --body-loud-color: #fff;
+  --link-fg: #ffa070;
+  --link-hover-color: #ffc09f;
+  --link-selected-fg: #ffa070;
+  --hairline-color: rgba(255, 255, 255, .12);
+  --border-color: rgba(255, 255, 255, .18);
+  --darkened-bg: #261c16;
+  --selected-bg: #3a2418;
+  --selected-row: #2e2019;
+  --message-success-bg: #123d22;
+  --message-warning-bg: #4a3a0c;
+  --message-error-bg: #4a1519;
+  --header-bg: linear-gradient(135deg, #8a3d12, #5b2a0e);
+  --breadcrumbs-bg: #3a1f10;
+  --rb-glass: rgba(44, 36, 32, .85);
+  --rb-stroke: rgba(255, 255, 255, .12);
+  --rb-shadow: 0 12px 34px rgba(0, 0, 0, .45);
+  --rb-bg: linear-gradient(160deg, #1b1410, #120d0a);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --body-fg: #f5f5f7; --body-bg: #1b1410; --body-quiet-color: #a1a1a8; --body-medium-color: #d0d0d4; --body-loud-color: #fff;
+    --link-fg: #ffa070; --link-hover-color: #ffc09f; --link-selected-fg: #ffa070;
+    --hairline-color: rgba(255, 255, 255, .12); --border-color: rgba(255, 255, 255, .18);
+    --darkened-bg: #261c16; --selected-bg: #3a2418; --selected-row: #2e2019;
+    --message-success-bg: #123d22; --message-warning-bg: #4a3a0c; --message-error-bg: #4a1519;
+    --header-bg: linear-gradient(135deg, #8a3d12, #5b2a0e); --breadcrumbs-bg: #3a1f10;
+    --rb-glass: rgba(44, 36, 32, .85); --rb-stroke: rgba(255, 255, 255, .12);
+    --rb-shadow: 0 12px 34px rgba(0, 0, 0, .45); --rb-bg: linear-gradient(160deg, #1b1410, #120d0a);
+  }
+}
+
+body {
+  background: var(--rb-bg) fixed;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+
+/* ---- жоғарғы жолақ ---- */
+#header { background: var(--header-bg); box-shadow: 0 6px 20px rgba(200, 80, 20, .25); border-radius: 0 0 24px 24px; padding: 14px 28px; }
+.rb-brand { color: #fff !important; font-weight: 800; letter-spacing: -.02em; font-size: 1.35rem; display: inline-flex; align-items: center; gap: 10px; }
+.rb-brand small { font-weight: 600; font-size: .8rem; opacity: .85; padding: 2px 10px; border-radius: 999px; background: rgba(255, 255, 255, .22); }
+.rb-brand-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: rgba(255, 255, 255, .25); }
+#user-tools a, #user-tools button { border-radius: 999px; }
+#user-tools a:hover, #user-tools button:hover { color: #fff; background: rgba(255, 255, 255, .22); border-bottom-color: transparent; }
+.rb-sitelink { display: inline-block; margin: 0 0 0 20px; padding: 6px 14px; border-radius: 999px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .22); }
+.rb-sitelink:hover { background: rgba(255, 255, 255, .34); color: #fff; }
+div.breadcrumbs { background: var(--breadcrumbs-bg); border-radius: 0 0 16px 16px; margin: 0 28px; padding: 10px 20px; }
+
+/* ---- мазмұн: әйнек карточкалар ---- */
+#content { padding: 22px 28px 40px; }
+.module, #changelist .paginator, .inline-group, fieldset.module, #changelist-filter {
+  background: var(--rb-glass); border: 1px solid var(--rb-stroke); border-radius: 22px; box-shadow: var(--rb-shadow); overflow: hidden;
+}
+.module h2, .module caption, .inline-group h2 { background: transparent; color: var(--secondary); font-weight: 800; letter-spacing: -.01em; }
+html[data-theme="dark"] .module h2, html[data-theme="dark"] .module caption { color: #ffa070; }
+.module caption { text-transform: none; }
+.app-recipes .module caption a.section, .module caption a.section { color: var(--secondary); }
+#content-related .module { margin-bottom: 18px; }
+
+table { border-radius: 16px; }
+thead th, #changelist table thead th { background: var(--darkened-bg); border-bottom: 1px solid var(--hairline-color); }
+tr:nth-child(even) td, tr:nth-child(even) th { background: transparent; }
+tbody tr:hover td, tbody tr:hover th { background: var(--selected-row); }
+.row1, .row2 { background: transparent; }
+
+/* ---- батырмалар ---- */
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  border-radius: 999px; padding: 10px 20px; font-weight: 700; border: 0;
+  background: var(--button-bg); color: var(--button-fg);
+  transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), box-shadow .25s, background .2s;
+}
+.button:hover, input[type=submit]:hover, input[type=button]:hover, a.button:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(255, 106, 43, .35); background: var(--button-hover-bg); }
+.button.default, input[type=submit].default, .submit-row input.default { background: linear-gradient(135deg, #ff9a5a, #ff6a2b); box-shadow: 0 8px 20px rgba(255, 106, 43, .35); }
+.submit-row { background: var(--rb-glass); border: 1px solid var(--rb-stroke); border-radius: 22px; box-shadow: var(--rb-shadow); }
+.submit-row a.deletelink, .deletelink { border-radius: 999px; background: var(--delete-button-bg); }
+.object-tools a, .object-tools a:link, .object-tools a:visited { border-radius: 999px; padding: 8px 18px; font-weight: 700; }
+
+/* ---- формалар ---- */
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number], input[type=tel], input[type=file],
+textarea, select, .vTextField {
+  border-radius: 14px; border: 1px solid var(--border-color); padding: 9px 12px; background: var(--rb-glass); color: var(--body-fg);
+  transition: box-shadow .2s, border-color .2s;
+}
+input:focus, textarea:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(255, 106, 43, .18); outline: 0; }
+.form-row { border-bottom-color: var(--hairline-color); }
+fieldset.collapsed h2 { border-radius: 22px; }
+.aligned label { font-weight: 700; }
+.help, .help-tooltip { color: var(--body-quiet-color); }
+
+/* ---- сүзгі, іздеу, беттеу ---- */
+#changelist-filter { padding-bottom: 8px; }
+#changelist-filter h2 { background: transparent; color: var(--secondary); }
+#changelist-filter a { border-radius: 8px; }
+#changelist-search input[type=text] { border-radius: 999px; padding-left: 16px; }
+.paginator a, .paginator .this-page { border-radius: 999px; padding: 4px 10px; }
+.paginator .this-page { background: var(--primary); color: #fff; }
+ul.messagelist li { border-radius: 16px; margin: 0 28px 10px; font-weight: 600; box-shadow: var(--rb-shadow); }
+
+/* ---- фото: тізімдегі нобай және қарап шығу ---- */
+.rb-thumb { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 14px; object-fit: cover; vertical-align: middle; box-shadow: 0 4px 12px rgba(0, 0, 0, .15); }
+.rb-thumb-emoji { font-size: 1.7rem; background: linear-gradient(135deg, #ffe1cf, #ffcfb0); box-shadow: none; }
+.rb-preview { max-width: 320px; max-height: 240px; border-radius: 18px; object-fit: cover; box-shadow: var(--rb-shadow); }
+
+/* ---- кіру беті ---- */
+body.login { background: var(--rb-bg) fixed; }
+body.login #container { border: 1px solid var(--rb-stroke); border-radius: 28px; background: var(--rb-glass); box-shadow: var(--rb-shadow); overflow: hidden; }
+body.login #header { border-radius: 0; box-shadow: none; }
+body.login .submit-row { border: 0; box-shadow: none; background: transparent; }
+
+@media (max-width: 767px) {
+  #header { padding: 12px 16px; border-radius: 0 0 18px 18px; }
+  #content { padding: 16px; }
+  div.breadcrumbs { margin: 0 16px; }
+  .rb-sitelink { margin: 8px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

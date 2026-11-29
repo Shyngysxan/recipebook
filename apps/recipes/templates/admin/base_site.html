@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'recipebook_admin/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}" class="rb-brand"><span class="rb-brand-ico">🍳</span> Recipebook <small>басқару</small></a></div>
+{% endblock %}
+
+{% block nav-global %}
+<a class="rb-sitelink" href="/">← Сайтқа өту</a>
+{% endblock %}

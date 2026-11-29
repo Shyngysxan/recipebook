@@ -42,7 +42,7 @@
       const data = await res.json();
       if (my !== seq) return;
       if (reset) grid.innerHTML = data.html; else grid.insertAdjacentHTML('beforeend', data.html);
-      state.hasNext = data.has_next; countEl.textContent = data.count + ' рецепт табылды'; sentinel.hidden = !state.hasNext;
+      state.hasNext = data.has_next; if (data.count !== null) countEl.textContent = data.count + ' рецепт табылды'; sentinel.hidden = !state.hasNext;
       if (reset) syncUrl();
     } catch (err) {
       if (err.name === 'AbortError') return;
@@ -61,7 +61,7 @@
 
   /* тірі іздеу (debounce) */
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
-  const liveSearch = debounce(() => { state.q = qInput.value.trim(); clearBtn.hidden = !state.q; load(true); }, 280);
+  const liveSearch = debounce(() => { state.q = qInput.value.trim(); clearBtn.hidden = !state.q; load(true); }, 350);
   qInput.addEventListener('input', () => { clearBtn.hidden = !qInput.value.trim(); liveSearch(); suggestSoon(); });
   clearBtn.addEventListener('click', () => { qInput.value = ''; state.q = ''; clearBtn.hidden = true; hideSuggest(); load(true); qInput.focus(); });
   form.addEventListener('submit', (e) => { e.preventDefault(); hideSuggest(); state.q = qInput.value.trim(); load(true); });
@@ -70,7 +70,7 @@
   let sIndex = -1, sSeq = 0;
   function hideSuggest() { suggest.hidden = true; suggest.textContent = ''; sIndex = -1; }
   async function showSuggest() {
-    const q = qInput.value.trim(); if (!q) { hideSuggest(); return; }
+    const q = qInput.value.trim(); if (q.length < 2) { hideSuggest(); return; }
     const my = ++sSeq;
     try {
       const res = await fetch(root.dataset.suggestUrl + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' });
@@ -85,7 +85,7 @@
       suggest.hidden = false;
     } catch (e) { hideSuggest(); }
   }
-  const suggestSoon = debounce(showSuggest, 160);
+  const suggestSoon = debounce(showSuggest, 250);
   qInput.addEventListener('keydown', (e) => {
     const links = Array.from(suggest.querySelectorAll('a'));
     if (e.key === 'Escape') { hideSuggest(); return; }

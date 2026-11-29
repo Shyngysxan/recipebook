@@ -8,7 +8,7 @@
          data-icon="{{ recipe.icon }}" data-tint="{{ recipe.tint }}">
 
   <section class="rhero glass">
-    <div class="rhero-cover tint-{{ recipe.tint }}"><span class="rhero-emoji">{{ recipe.icon }}</span></div>
+    <div class="rhero-cover tint-{{ recipe.tint }}">{% if recipe.image %}<img class="rhero-photo" src="{{ recipe.image.url }}" alt="{{ recipe.title }}" decoding="async">{% else %}<span class="rhero-emoji">{{ recipe.icon }}</span>{% endif %}</div>
     <div class="rhero-body">
       <div class="tags">
         {% if recipe.category %}<a class="tag" href="{% url 'site:home' %}?category={{ recipe.category_id }}">{{ recipe.category.icon }} {{ recipe.category.name }}</a>{% endif %}

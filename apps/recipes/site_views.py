@@ -51,7 +51,7 @@ def search_q(text, fields):
     """
     conditions = []
     for term in text.split():
-        variants = {term, term.lower(), term.upper(), term.capitalize(), term.title()}
+        variants = {term, term.lower(), term.upper(), term.capitalize()}
         q = Q()
         for field in fields:
             for variant in variants:
@@ -76,7 +76,7 @@ def selected_params(params):
     }
 
 
-def build_queryset(sel, user):
+def build_queryset(sel, user, annotate=True):
     qs = Recipe.objects.select_related("category", "cuisine")
     if sel["q"]:
         qs = qs.filter(search_q(sel["q"], RECIPE_SEARCH_FIELDS))
@@ -88,6 +88,10 @@ def build_queryset(sel, user):
         qs = qs.filter(difficulty=sel["difficulty"])
     if sel["fav"]:
         qs = qs.filter(favorited_by__user=user) if user.is_authenticated else qs.none()
+    if not annotate:
+        return qs                      # санау үшін: JOIN/GROUP BY қажет емес
+    # тізімде ұзын мәтін өрістері (ингредиент, дайындау жолы) керек емес – жүктемейміз
+    qs = qs.defer("ingredients", "instructions")
     qs = qs.annotate(avg_rating=Avg("reviews__rating"), reviews_total=Count("reviews", distinct=True))
     return qs.order_by(*SORT_ORDER[sel["sort"]])
 
@@ -125,7 +129,8 @@ def home(request):
     items, has_next = paginate(qs, page)
     recipes = decorate(items, request.user)
     return render(request, "site/home.html", {
-        "recipes": recipes, "sel": sel, "page": page, "has_next": has_next, "total": qs.count(),
+        "recipes": recipes, "sel": sel, "page": page, "has_next": has_next,
+        "total": build_queryset(sel, request.user, annotate=False).count(),
         "first_page": page == 1,
         "need_login": bool(sel["fav"]) and not request.user.is_authenticated,
         "categories": Category.objects.annotate(n=Count("recipes")).order_by("name"),
@@ -144,7 +149,9 @@ def recipes_json(request):
     recipes = decorate(items, request.user)
     return JsonResponse({
         "html": render_cards(request, recipes, sel, page),
-        "count": qs.count(), "has_next": has_next, "page": page,
+        # жалпы санды тек 1-бетте есептейміз (шексіз айналдыруда қайта керек емес)
+        "count": build_queryset(sel, request.user, annotate=False).count() if page == 1 else None,
+        "has_next": has_next, "page": page,
     })
 
 

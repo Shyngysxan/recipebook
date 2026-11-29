@@ -2,7 +2,6 @@ from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-
 class Category(models.Model):
     name = models.CharField("Атауы", max_length=100, unique=True)
     icon = models.CharField("Белгіше (эмодзи)", max_length=8, default="🍽️")
@@ -43,6 +42,7 @@ class Recipe(models.Model):
     instructions = models.TextField(
         "Дайындау жолы", help_text="Әр қадамды жаңа жолдан жазыңыз"
     )
+    image = models.ImageField("Сурет", upload_to="recipes/%Y/%m/", blank=True)
     cooking_time = models.PositiveIntegerField("Дайындау уақыты (мин)")
     servings = models.PositiveSmallIntegerField("Порция саны", default=2)
     difficulty = models.CharField(
@@ -102,3 +102,29 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.recipe} — {self.rating}/5 ({self.author_name})"
+
+class Favorite(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name="Қолданушы",
+        on_delete=models.CASCADE,
+        related_name="favorites",
+    )
+    recipe = models.ForeignKey(
+        Recipe,
+        verbose_name="Рецепт",
+        on_delete=models.CASCADE,
+        related_name="favorited_by",
+    )
+    created_at = models.DateTimeField("Қосылған уақыты", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Таңдаулы"
+        verbose_name_plural = "Таңдаулылар"
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "recipe"], name="unique_favorite"),
+        ]
+
+    def __str__(self):
+        return f"{self.user} ♥ {self.recipe}"

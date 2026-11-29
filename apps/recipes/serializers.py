@@ -109,7 +109,8 @@ class RecipeSerializer(serializers.ModelSerializer):
         model = Recipe
         fields = "__all__"
         # 11–12 апта: author-ды клиент жібермейді, сервер токен бойынша өзі қояды
-        read_only_fields = ["id", "created_at", "author"]
+        # 14 апта: фото тек админкадан жүктеледі, API оны тек оқуға береді
+        read_only_fields = ["id", "created_at", "author", "image"]
 
     def get_category_name(self, obj):
         return obj.category.name if obj.category else None
