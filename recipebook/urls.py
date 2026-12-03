@@ -3,10 +3,11 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from apps.recipes import views
+from apps.recipes import deploy_views, views
 from apps.recipes.forms import LoginForm
 
 urlpatterns = [
+    path("healthz/", deploy_views.health, name="health"),
     path("", include("apps.recipes.site_urls")),
     path("", views.home, name="home"),
     path("recipes/<int:pk>/", views.recipe_page),
@@ -34,3 +35,7 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        path("media/recipes/<path:name>", deploy_views.recipe_image, name="recipe-image"),
+    ]

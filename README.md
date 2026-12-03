@@ -4,6 +4,84 @@
 поиск по названию, фильтры по категории и кухне, отзывы с оценками, регистрация и вход.
 Проект выполняется по неделям курса Backend; в репозитории накапливается весь пройденный материал.
 
+## 15-апта · Docker, Render және қорғау
+
+### 1. Windows-та контейнерлерді іске қосу
+
+Docker Desktop-ты ашыңыз. PyCharm терминалында `manage.py` және `compose.yaml` тұрған папкаға кіріңіз.
+Бұрынғы репозиторийді қолдансаңыз, архив ішіндегі файлдарды сол репозиторийдің түбіріне көшіріңіз. Жергілікті `.env` файлыңыз бар болса, оны сақтаңыз және мәндерін тексеріңіз.
+
+```powershell
+docker version
+docker compose version
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+py -3.12 -c "import secrets; print(secrets.token_urlsafe(64)); print(secrets.token_urlsafe(32))"
+notepad .env
+```
+
+Бірінші шыққан мәнді `SECRET_KEY`, екіншісін `DB_PASSWORD` ретінде енгізіңіз. `DEBUG=False`, `ALLOWED_HOSTS=127.0.0.1,localhost` қалсын. Compose Django контейнеріне `DB_HOST=db` және `DB_PORT=5432` береді. Егер контейнер дерекқоры бұрыннан инициализацияланған болса, сол базаға тиесілі `DB_USER` және `DB_PASSWORD` мәндерін қолданыңыз. Бұрыннан бар PostgreSQL базасы мен Compose базасы бөлек.
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d --wait
+docker compose ps
+docker compose logs --tail=60 web
+docker compose exec web python manage.py dbinfo
+docker compose exec web python manage.py seed_demo_recipes
+docker compose exec web python manage.py createsuperuser
+docker compose exec web python manage.py test --noinput
+```
+
+| Не ашылады | Мекенжай |
+|---|---|
+| Рецепттер каталогы | http://127.0.0.1:8000/ |
+| Django Admin | http://127.0.0.1:8000/admin/ |
+| DRF API | http://127.0.0.1:8000/api/drf/recipes/ |
+| Қосымша мен PostgreSQL байланысы | http://127.0.0.1:8000/healthz/ |
+
+`docker compose down` контейнерлерді тоқтатады. Volume-дардағы PostgreSQL деректері мен суреттер кейінгі іске қосуға сақталады. Ақау шықса, алдымен `docker compose logs --tail=60 web db` командасымен себебін қараңыз. Порт бос болмаса, оны қолданып тұрған жергілікті серверді тоқтатыңыз.
+
+### 2. Postman арқылы тексеру
+
+1. Жергілікті контейнерде `docker compose exec web python manage.py setup_roles` орындаңыз.
+2. Postman Desktop → **Import** → `docs/RecipeBook_Week15.postman_collection.json`.
+3. Postman-да жергілікті Environment ашыңыз. `user_password`, `other_password`, `editor_password`, `admin_password` айнымалыларына алдыңғы команданың жергілікті демо мәндерін тиісті қолданушы бойынша қойыңыз. Ортақ мәндерді жарияламаңыз. `base_url` әдепкіде `http://127.0.0.1:8000`.
+4. **Run collection** арқылы сұрауларды берілген ретпен жүргізіңіз. Ашық каталог `200`, JWT-сіз POST `401`, өзгенің рецептіне рұқсатсыз PATCH `403`, иесінің PATCH `200`, DELETE `204` және одан кейін GET `404` қайтаруы керек. Коллекция өзінің сынақ рецептін және санатын пайдаланады.
+5. Бұлттағы жобаны тексергенде `base_url` мәніне Render берген HTTPS мекенжайын соңында қиғаш сызықсыз қойып, тек **Ашық тексерулер** папкасын жүргізіңіз.
+
+### 3. GitHub-қа жаңартуды жіберу
+
+Бар репозиторийде `git status --short` және `git remote -v` арқылы ағымдағы тармақ пен репозиторийді тексеріңіз. `.env`, жүктелген суреттер және дерекқор файлдары commit құрамына кірмеуі керек. Репоға тек жоба түбірінің мазмұнын салыңыз, яғни `Dockerfile` мен `render.yaml` түбірде көрінсін.
+
+```powershell
+git add .
+git diff --cached --name-only
+git commit -m "Complete week 15 Docker and deployment setup"
+git push -u origin HEAD
+```
+
+Жаңа репозиторий болса, GitHub-та бос репозиторий ашып, жоба папкасында `git init -b main` және `git remote add origin <GitHub-репозиторийінің-URL-мекенжайы>` командаларын жоғарыдағы қадамдардың алдында орындаңыз. URL орнын GitHub берген нақты сілтемемен ауыстырыңыз.
+
+### 4. Render-де жариялау
+
+1. [Render Dashboard](https://dashboard.render.com/) → **New → Blueprint**. GitHub аккаунтыңызды байланыстырып, RecipeBook репозиторийін және жаңартылған тармақты таңдаңыз. Екі ресурстың да **Free** жоспарын көрсетіп тұрғанын тексеріп, Blueprint-ті қолданыңыз.
+2. `render.yaml` Docker веб-қызметін және басқарылатын PostgreSQL базасын жасайды. `SECRET_KEY` Render-де автоматты түрде жасалады. `DATABASE_URL` база сервисінен алынады. Егер басқа құрылғылардан ашу үшін жеке домен қажет болмаса, Render берген `onrender.com` мекенжайын пайдаланыңыз.
+3. Веб-қызметтегі **Environment** бөліміне бір реттік бастапқы деректер үшін `RECIPEBOOK_DEPLOY_INIT=1` қосыңыз. Render әкімшісі керек болса, осы жерде `RECIPEBOOK_ADMIN_USERNAME` және `RECIPEBOOK_ADMIN_PASSWORD` айнымалыларына бірегей логин мен мықты пароль енгізіңіз. **Save, rebuild, and deploy** (немесе **Save and deploy**) таңдаңыз. Бұрын қолданған демо әкімшінің құпиясөзін көшірмеңіз.
+4. Қызмет **Live** болғанда, **Logs** ішінде миграция мен Gunicorn іске қосылуын көріңіз. Содан кейін HTTPS арқылы `/`, `/healthz/`, `/api/drf/recipes/` және `/admin/` ашыңыз. Каталог ашылып, health check `{"status":"ok"}` беруі, ал админ логині жұмыс істеуі керек. Бір реттік үш айнымалыны Environment-тен алып тастап, қайта deploy жасаңыз. Бұрын құрылған аккаунт пен деректер PostgreSQL-де қалады.
+5. Берілген HTTPS сілтемені телефонда мобильді интернетпен ашып тексеріңіз. Курстық жұмысқа GitHub репозиторийінің сілтемесін, Render URL-ын және API нәтижелерінің скриншоттарын тіркеңіз.
+
+Free web service 15 минут әрекетсіздіктен кейін ұйқыға кетеді, алғашқы ашылу кідіруі мүмкін. Free PostgreSQL 30 күннен кейін аяқталады. Free web service дискі уақытша, сондықтан админ арқылы жүктелген суреттер restart не redeploy кезінде жоғалуы мүмкін. Ұзақ мерзімді сақтау қажет болса, жеке тұрақты PostgreSQL және media үшін persistent disk немесе object storage жоспарлаңыз. Жергілікті Compose-та суреттер `recipe_media` volume-ында сақталады.
+
+### 5. Қорғау реті
+
+1. Каталогтан рецептті ашып, ингредиенттерін, дайындау жолын және пікірлерін көрсетіңіз.
+2. `models.py` және [ER диаграммасы](docs/ER_diagram.md) арқылы `Category`, `Cuisine`, `Recipe`, `Review`, `Favorite` байланысын түсіндіріңіз.
+3. Postman-да `GET → POST → PATCH → DELETE` сценарийін, JWT access/refresh ағынын және `User`, `Editor`, `Admin` үшін рұқсат айырмаларын көрсетіңіз.
+4. `docker compose ps`, `dbinfo`, тест қорытындысы және Render-дегі HTTPS URL-ды көрсетіңіз.
+5. `Dockerfile` Python мен тәуелділіктері бар image құрады. `compose.yaml` Django-ны PostgreSQL дайын болған соң іске қосады. `scripts/start.sh` миграцияны қолданып, static файлдарды жинайды және Gunicorn-ды бастайды. WhiteNoise статиканы, PostgreSQL модель деректерін сақтайтын қабатты қамтамасыз етеді.
+
+Анықтамалар: [Docker Compose](https://docs.docker.com/compose/how-tos/startup-order), [Django deployment checklist](https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/), [Render Blueprint](https://render.com/docs/blueprint-spec), [Render Free шарттары](https://render.com/docs/free).
+
 ## Возможности
 
 - каталог рецептов с поиском, фильтром по категориям и национальным кухням, сортировкой;
@@ -60,9 +138,9 @@ recipebook/
 └── README.md
 ```
 
-## Запуск проекта
+## Запуск без Docker (локальная разработка)
 
-Требования: Python 3.12 и PostgreSQL 14+ (установщик: https://www.postgresql.org/download/).
+Требования: Python 3.12 и PostgreSQL 17 (рекомендуемая версия) (установщик: https://www.postgresql.org/download/).
 
 ```bash
 # 1. клонировать репозиторий и перейти в папку проекта
@@ -91,6 +169,7 @@ ALTER USER recipebook_user CREATEDB;      -- нужно только для за
 # 5. переменные окружения: скопировать шаблон и заполнить
 copy .env.example .env              # Windows   (cp .env.example .env — macOS / Linux)
 # в .env указать SECRET_KEY, DB_PASSWORD и остальные значения (файл .env в Git не попадает)
+# для запуска через runserver на своём компьютере поставьте DEBUG=True
 python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"   # новый SECRET_KEY
 
 # 6. миграции, роли и тестовые данные
@@ -486,7 +565,7 @@ python -X utf8 manage.py dumpdata --natural-foreign --natural-primary --exclude 
 `.gitignore` скрывает `.env` и `media/`, в `settings.py` нет захардкоженных секретов, админка использует новое оформление,
 превью фото в списке рецептов. Пользователю PostgreSQL для тестов нужно право `CREATEDB`.
 
-## Проверка работы
+## Проверка работы в предыдущих практических работах
 
 1. `python manage.py check` — без ошибок.
 2. Postman: Import → `docs/Recipebook_API.postman_collection.json`, предварительно выполнить `python manage.py setup_roles`,
@@ -506,6 +585,7 @@ python -X utf8 manage.py dumpdata --natural-foreign --natural-primary --exclude 
 | 10–12 | Регистрация через API, JWT (access/refresh), профиль, роли (группы Django), собственные permission-классы, права по ролям и владельцу, 401/403, коллекция Postman и автотесты, матрица прав |
 | 13 | Правила валидации в сериализаторах, единый JSON-формат ошибок 400, 22 автотеста `APITestCase` (CRUD, валидация, доступ, фильтры), папка Postman |
 | 14 | PostgreSQL вместо SQLite, драйвер psycopg, `SECRET_KEY`/`DEBUG`/`ALLOWED_HOSTS` и доступ к БД из переменных окружения (`.env`), `.env.example`, `.gitignore`, миграции и тестовые данные в PostgreSQL, команда `dbinfo`, фото рецептов через админ-панель, оформление админ-панели |
+| 15 | Dockerfile, Compose, Gunicorn, запуск миграций, WhiteNoise, health check, проверка Postman и конфигурация Render. |
 
 ## Принятые решения и найденные ошибки
 
