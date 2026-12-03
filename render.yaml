@@ -9,7 +9,7 @@ databases:
 
 services:
   - type: web
-    name: recipebook-week15
+    name: recipebook
     runtime: docker
     region: frankfurt
     plan: free
